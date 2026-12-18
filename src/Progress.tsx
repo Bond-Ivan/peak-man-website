@@ -1,38 +1,45 @@
+import { useLocale } from "./locale";
 import type { CSSProperties } from "react";
 import { metrics } from "./data";
 import { Icon } from "./Icon";
 import s from "./Site.module.css";
 export function Progress() {
+  const { t } = useLocale();
   return (
     <section className={s.wrap + " " + s.progress} id="progress">
       <div className={s.copy + " " + s.reveal}>
         <div className={s.label}>
-          <em></em>Дневник самочувствия
+          <em></em>
+          {t("Дневник самочувствия", "Well-being journal")}
         </div>
         <h2>
-          Как меняется <br />
-          самочувствие?
+          {t("Как меняется", "How do you")} <br />
+          {t("самочувствие?", "feel over time?")}
         </h2>
         <p>
-          Каждый день оценивай пять показателей по шкале от 1 до 10. В профиле
-          можно сверить оценки с первым днём, перечитать заметки и посмотреть
-          свои достижения.
+          {t(
+            "Каждый день оценивай пять показателей по шкале от 1 до 10. В профиле можно сверить оценки с первым днём, перечитать заметки и посмотреть свои достижения.",
+            "Rate five aspects of your well-being from 1 to 10 each day. Visit your profile to compare your scores with day one, revisit your notes and see your achievements.",
+          )}
         </p>
         <div className={s.hint}>
           <i>
             <Icon name="info" />
           </i>
-          Пример данных из дневника. Оценки отражают личные ощущения.
+          {t(
+            "Пример данных из дневника. Оценки отражают личные ощущения.",
+            "Sample journal entries. Scores reflect personal experience.",
+          )}
         </div>
       </div>
       <div className={s.chart + " " + s.reveal}>
         <div className={s.row}>
-          <strong>Мой результат</strong>
-          <small>Было</small>
-          <small>Сейчас</small>
+          <strong>{t("Мой результат", "My results")}</strong>
+          <small>{t("Было", "Before")}</small>
+          <small>{t("Сейчас", "Now")}</small>
         </div>
         <div className={s.metrics}>
-          {metrics.map(([icon, name, color, before, now]) => (
+          {metrics(t).map(([icon, name, color, before, now]) => (
             <div
               key={icon}
               className={s.row}

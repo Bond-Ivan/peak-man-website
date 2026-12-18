@@ -1,9 +1,10 @@
+import { useLocale } from "./locale";
 import { useEffect, useRef, useState } from "react";
-import { sections } from "./data";
+import { sections as getSections } from "./data";
 import { Phone } from "./Phone";
 import { Icon } from "./Icon";
 import s from "./Site.module.css";
-const slides = sections.flatMap((section, active) =>
+const slides = getSections((ru) => ru).flatMap((section, active) =>
   section[3].map((screen) => ({ active, screen })),
 );
 const wrap = (index: number) => (index + slides.length) % slides.length;
@@ -18,21 +19,22 @@ const waves = Array.from({ length: 37 }, (_, i) => (
   />
 ));
 export function AppPreview() {
+  const { t, lang } = useLocale();
+  const sections = getSections(t);
   const [index, setIndex] = useState(0);
   const { active, screen } = slides[index];
-  const stage = useRef<HTMLDivElement>(null);
+
   const start = useRef<{ x: number; y: number } | null>(null);
   const step = (delta: number) => setIndex((i) => wrap(i + delta));
   useEffect(() => {
+    if (lang === "en") return;
     for (const i of [index - 1, index + 1]) {
       const id = slides[wrap(i)].screen;
       if (typeof id === "number") new Image().src = `./assets/ui-${id}.webp`;
     }
-  }, [index]);
+  }, [index, lang]);
   function select(i: number) {
     setIndex(slides.findIndex((slide) => slide.active === i));
-    if (matchMedia("(max-width:760px)").matches)
-      stage.current?.scrollIntoView({ block: "center" });
   }
   return (
     <section
@@ -47,11 +49,11 @@ export function AppPreview() {
         <div className={s.dhead + " " + s.reveal}>
           <div className={s.label}>
             <em />
-            Внутри приложения
+            {t("Внутри приложения", "Inside the app")}
           </div>
-          <h2>Открой свой день</h2>
+          <h2>{t("Открой свой день", "Explore your day")}</h2>
         </div>
-        <div ref={stage} className={s.stage + " " + s.reveal}>
+        <div className={s.stage + " " + s.reveal}>
           <svg className={s.waves} viewBox="0 0 700 740" aria-hidden="true">
             {waves}
           </svg>
@@ -88,7 +90,10 @@ export function AppPreview() {
             </div>
           </div>
           <div className={s.stepper}>
-            <button aria-label="Предыдущий экран" onClick={() => step(-1)}>
+            <button
+              aria-label={t("Предыдущий экран", "Previous screen")}
+              onClick={() => step(-1)}
+            >
               <i>
                 <Icon name="left" />
               </i>
@@ -96,7 +101,10 @@ export function AppPreview() {
             <span className={s.counter} aria-live="polite" aria-atomic="true">
               <b>{String(index + 1).padStart(2, "0")}</b> / {slides.length}
             </span>
-            <button aria-label="Следующий экран" onClick={() => step(1)}>
+            <button
+              aria-label={t("Следующий экран", "Next screen")}
+              onClick={() => step(1)}
+            >
               <i>
                 <Icon name="right" />
               </i>
@@ -108,16 +116,24 @@ export function AppPreview() {
             <button
               key={icon}
               className={s.feature}
-              aria-pressed={i === active}
-              aria-controls="view"
+              aria-expanded={i === active}
+              aria-controls={`detail-${icon} view`}
               onClick={() => select(i)}
             >
               <i>
                 <Icon name={icon} />
               </i>
-              <span>
+              <span className={s.featureCopy}>
                 <b>{name}</b>
-                <p>{description}</p>
+                <span
+                  id={`detail-${icon}`}
+                  aria-hidden={i !== active}
+                  className={s.detail}
+                >
+                  <span>
+                    <span>{description}</span>
+                  </span>
+                </span>
               </span>
               <i>
                 <Icon name="chevron" />
